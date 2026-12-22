@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Battle of Mumbai</title>
+<meta name="claude:search" content="Battle of Mumbai: a 3D jet combat game over real South Mumbai. Fly the HAL Tejas or Su-30MKI against a US carrier strike group off Marine Drive.">
+<meta name="description" content="A 3D jet combat game in the browser, on computers and phones. Fly the HAL Tejas or Su-30MKI over South Mumbai. A work of fiction.">
+<meta property="og:title" content="Battle of Mumbai"><meta property="og:description" content="Fly the Tejas. Fly the Su-30MKI. Save the city. Play free in your browser.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://hritikpawar.github.io/battleofmumbai/"><meta property="og:image" content="https://hritikpawar.github.io/battleofmumbai/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07131a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mumbai">
+<link rel="manifest" href="app.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Game view"></canvas>
+<canvas id="hud" aria-hidden="true"></canvas>
+<div class="bar top" aria-hidden="true"></div><div class="bar bot" aria-hidden="true"></div>
+<div id="place" class="off"><b></b><span></span></div>
+<div id="title" class="off"><span></span><b></b><i></i></div>
+<div id="toast" class="off" role="status"></div>
+<div id="sub" class="off" aria-live="polite"><b></b><span></span></div>
+<div id="wait" class="off"></div>
+<div id="skip" class="off">Enter  skip</div>
+<div id="safe" aria-hidden="true"></div>
+<div id="touch" hidden>
+  <div id="stick" aria-label="Steering stick"><i></i><b></b></div>
+  <div id="lever" aria-label="Power lever"><em>A/B</em><i></i><span>Power</span></div>
+  <div id="t-rows"><button id="t-land" data-k="KeyL">Land</button><button id="t-sup" data-k="KeyE">Support <b></b></button><button id="t-gear" data-k="KeyG">Gear</button><button id="t-skip" data-k="KeyJ">Skip</button><button id="t-fin" data-k="Enter">Finish</button></div>
+  <div id="t-top"><button data-k="Escape" aria-label="Pause"><svg viewBox="0 0 20 20"><path d="M6 4v12M14 4v12"/></svg></button><button data-k="KeyV">View</button></div>
+  <div id="t-arc"><button id="t-flr" data-k="KeyF">Flares <b></b></button><button id="t-roll" data-k="KeyZ">Roll</button><button data-k="KeyR">Target</button><button data-c="1">Next</button><button id="t-msl" class="big" data-k="KeyX"><span>Missile</span><b></b></button><button id="t-gun" class="big" data-k="Space">Gun<b></b></button></div>
+</div>
+<div id="turn" role="status"><div><svg viewBox="0 0 64 64"><rect x="20" y="8" width="24" height="42" rx="4"/><path d="M8 40a26 26 0 0 0 20 18M8 40l-3 9M8 40l9 3"/></svg><b>Turn your phone sideways</b><p>The battle needs a wide screen. If nothing happens, switch off the rotation lock on your phone.</p></div></div>
+
+<main id="load" class="scr on">
+  <div class="lt"><p lang="hi">मुंबई की लड़ाई</p><h1>Battle of Mumbai</h1><div class="pb"><i></i></div><p id="lm">Starting engines</p></div>
+</main>
+
+<main id="notice" class="scr dim"><div class="card wide" role="dialog" aria-labelledby="nh"><h2 id="nh">Please read first</h2><div class="txt">
+  <p><b>This is only a game, made for entertainment.</b> The story, the battle and every event in it are imaginary. Nothing here is based on real events, real plans or real operations.</p>
+  <p>There is no intention to hurt, insult or accuse any country, armed force, government, community or person, and the game does not support war or violence. We respect the people of India, the United States and every other nation.</p>
+  <p>Real places, aircraft and ships appear only to make the game look realistic. Their makers and operators have no connection with it and have not approved it. Any likeness to real people or events is by chance.</p>
+  <p>The game has explosions, bright flashes and loud sounds. If flashing lights affect you, please do not play.</p>
+</div><button id="b-ok" class="pri">I understand, continue</button></div></main>
+
+<main id="menu" class="scr">
+  <header><p lang="hi">मुंबई की लड़ाई</p><h1>Battle of <br>Mumbai</h1></header>
+  <nav>
+    <button id="b-cont" hidden>Continue<small></small></button>
+    <button id="b-new" class="pri">Start campaign<small>Four acts, from the first scramble to Operation Vajra</small></button>
+    <button id="b-surv">Endless defence<small id="best">Hold the coast, wave after wave</small></button>
+    <button id="b-free">Free flight<small>Just you, the jet and the city</small></button>
+    <div class="row"><button id="b-ctl">Controls</button><button id="b-set">Settings</button><button id="b-cred">Credits</button></div>
+  </nav>
+  <section id="hangar" aria-label="Choose your jet">
+    <div class="seg" role="radiogroup"><button data-jet="tejas" role="radio">HAL Tejas</button><button data-jet="su30" role="radio">Su-30MKI</button></div>
+    <p id="jsub"></p><dl id="jst"></dl><p id="jload"></p>
+  </section>
+</main>
+
+<main id="freeopt" class="scr dim"><div class="card"><h2>Free flight</h2><p>Where you start</p><div class="seg" role="radiogroup"><button data-base="cv" role="radio">INS Vikrant</button><button data-base="rwy" role="radio">Mumbai Air Base</button></div><p>Weather and light</p><div class="stack"><button data-tod="clear" class="pri">Clear day</button><button data-tod="clouds">Fair-weather clouds</button><button data-tod="golden">Golden hour</button><button data-tod="sunset">Sunset</button><button data-tod="dusk">Dusk, city lights on</button></div><button class="back">Back</button></div></main>
+
+<main id="pause" class="scr dim"><div class="card"><h2>Paused</h2><div class="stack"><button id="b-res" class="pri">Resume</button><button id="b-retry">Restart from checkpoint</button><button id="b-pctl">Controls</button><button id="b-pset">Settings</button><button id="b-quit">Quit to menu</button></div></div></main>
+
+<main id="fail" class="scr dim"><div class="card"><h2 id="fw"></h2><p id="ft"></p><div class="stack"><button id="b-again" class="pri">Try again</button><button id="b-fquit">Quit to menu</button></div></div></main>
+
+<main id="debrief" class="scr dim"><div class="card wide"><h2>Mumbai is safe</h2><p id="dt"></p><dl id="ds"></dl><div class="row"><button id="b-dm" class="pri">Back to menu</button><button id="b-dc">Credits</button></div></div></main>
+
+<main id="controls" class="scr dim"><div class="card wide"><h2>Controls</h2><div class="seg go" role="radiogroup" aria-label="Choose your jet" hidden><button data-jet="tejas" role="radio">HAL Tejas</button><button data-jet="su30" role="radio">Su-30MKI</button></div><div id="keys"></div><div class="row go" hidden><button id="b-go" class="pri">OK, start the game</button><button id="b-modes">Saved game and other modes</button></div><button class="back">Back</button></div></main>
+
+<main id="settings" class="scr dim"><div class="card wide"><h2>Settings</h2><form id="sf" onsubmit="return false">
+  <label>Difficulty<select name="diff"><option value="cadet">Cadet</option><option value="pilot">Pilot</option><option value="ace">Ace</option></select></label>
+  <label>Graphics<select name="quality"><option value="auto">Automatic</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label>
+  <label class="mouse">Steering<select name="mouseAim"><option value="true">Mouse aim, the jet follows your pointer</option><option value="false">Direct stick, arrow keys or gamepad</option></select></label>
+  <label>Aim speed<input type="range" name="sens" min="0.4" max="2.4" step="0.1"></label>
+  <label>Volume<input type="range" name="vol" min="0" max="100"></label>
+  <label>Music<input type="range" name="mus" min="0" max="100"></label>
+  <label class="ck"><input type="checkbox" name="assist"> Pilot assists: aim help and ground recovery</label>
+  <label class="ck"><input type="checkbox" name="keyUp"> Arrow or stick up climbs (normally down climbs)</label>
+  <label class="mouse ck"><input type="checkbox" name="invert"> Invert the mouse</label>
+</form><button class="back">Back</button></div></main>
+
+<main id="credits" class="scr dim"><div class="card wide"><h2>Credits</h2><div class="txt">
+  <p>The city is built from real map data. Streets, coastline and 111,828 building footprints: © OpenStreetMap contributors and the Overture Maps Foundation, under the ODbL.</p>
+  <p>Ground imagery: Sentinel-2 cloudless, s2maps.eu, by EOX IT Services GmbH. Contains modified Copernicus Sentinel data 2016 and 2017.</p>
+  <p>Terrain heights: AWS Terrain Tiles (Mapzen, SRTM, GMTED2010 and ETOPO1).</p>
+  <p>Rendering: three.js, MIT licence. Typefaces: Teko by Indian Type Foundry and Chakra Petch by Cadson Demak, SIL Open Font License.</p>
+  <p>The jets, warships, helicopters, landmarks, effects, music and sounds were made for this game. Building heights are estimated where no survey exists. This is a work of fiction and shows no real event or plan, and is not connected with the Indian Navy, the Indian Air Force, the US Navy, the US Air Force, HAL, Sukhoi, Dassault, Boeing, Lockheed Martin or any government.</p>
+</div><button class="back">Back</button></div></main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
