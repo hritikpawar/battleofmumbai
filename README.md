@@ -1,8 +1,8 @@
 # Battle of Mumbai (मुंबई की लड़ाई)
 
-[![Battle of Mumbai](share.jpg)](https://hritikpawar.github.io/battleofmumbai/)
+[![Battle of Mumbai](share.jpg)](https://battle-of-mumbai.vercel.app/)
 
-**Play: https://hritikpawar.github.io/battleofmumbai/**
+**Play: https://battle-of-mumbai.vercel.app/**
 
 A free 3D jet combat game that runs in the browser, on phones, tablets and computers. Fly the HAL Tejas or the Su-30MKI from INS Vikrant and defend South Mumbai, built from real map data.
 
