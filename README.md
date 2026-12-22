@@ -8,7 +8,7 @@ A free 3D jet combat game that runs in the browser, on phones, tablets and compu
 
 **This is a game and a work of fiction.** It is not based on real events or plans, and has no connection with any armed force, government or manufacturer.
 
-On a phone: use Chrome or Safari, turn the phone sideways, and use Wi-Fi the first time (about 16 MB).
+On a phone: use Chrome or Safari, turn the phone sideways, and use Wi-Fi the first time (about 15 MB).
 
 ## Credits
 
