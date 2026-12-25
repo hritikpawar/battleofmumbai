@@ -1,5 +1,4 @@
 import { clamp } from './common.js';
-import { WPN } from './player.js';
 // Controls for phones and tablets: a stick under the left thumb, a power lever on the left edge, weapons under the right thumb.
 const $ = s => document.querySelector(s), KIND = ['ir', 'bvr', 'heavy'], WORD = { J: 'SKIP', L: 'LAND', K: 'LAND', E: 'SUPPORT', G: 'GEAR', Enter: 'FINISH' };
 /** the same hints without a keyboard */
@@ -45,7 +44,7 @@ export class Touch {
   update(dt) {
     const g = this.g, P = g.player, I = this.I; I.thrNow = P.throttle; if (P.auto || P.dead || g.cine || g.hold) { I.abT = I.brT = false; I.thrT = null; this.was = true; } else if (this.was) { this.was = false; if (this.held) this.setLever(this.held); /* a finger already on the lever counts as soon as you have the jet */ } this.t -= dt; if (this.t > 0) return; this.t = .08;
     const k = KIND[P.sel], air = !P.ground && !P.dead; this.put('#lever', 'p', Math.round((I.abT ? 1 : P.throttle * .84) * 100), (e, v) => e.style.setProperty('--p', v / 100)); this.hot('#lever', P.ab > .3);
-    this.text('#t-msl span', k === 'heavy' ? P.info.eng > 1 ? 'BRAHMOS' : 'HAMMER' : WPN[k].name); this.text('#t-msl b', P[k]); this.hot('#t-msl', air && P.lock >= 1 && P[k] > 0); this.text('#t-gun b', P.gun); this.hot('#t-gun', P.inGun); this.text('#t-flr b', P.flares); this.hot('#t-flr', P.warnM && !(P.inE < 2.6)); this.hot('#t-roll', P.inE < 2.6 && P.warnM && air);
+    this.text('#t-msl span', P.wpn[k].name.replace('-A', '')); this.text('#t-msl b', P[k]); this.hot('#t-msl', air && P.lock >= 1 && P[k] > 0); this.text('#t-gun b', P.gun); this.hot('#t-gun', P.inGun); this.text('#t-flr b', P.flares); this.hot('#t-flr', P.warnM && !(P.inE < 2.6)); this.hot('#t-roll', P.inE < 2.6 && P.warnM && air);
     const s = g.squad.status; this.show('#t-sup', air && !P.auto && !(g.landing || g.finishOK && g.mode !== 'free')); this.text('#t-sup b', s === null ? 'WITH YOU' : s.startsWith('PRESS') ? 'READY' : s.replace('READY IN ', '')); this.hot('#t-sup', s && s.startsWith('PRESS') && g.enemies.length > 2);
     this.show('#t-land', air && !g.cine); this.text('#t-land', P.auto ? 'Stop landing' : 'Land'); this.hot('#t-land', !P.auto && (g.need || g.landing)); this.show('#t-gear', air && (g.landing || P.gear > .5) && !P.auto); this.show('#t-skip', air && (g.canSkip || !g.sub && (g.backTo && !P.auto || P.auto && g.lb && P.pos.distanceTo(g.lb.a) > (g.lb.id === 'cv' ? 2600 : 3900)))); this.show('#t-fin', g.finishOK); this.show('#t-rows', !g.cine);
   }

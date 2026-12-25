@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Battle of Mumbai</title>
-<meta name="claude:search" content="Battle of Mumbai: a 3D jet combat game over real South Mumbai. Fly the HAL Tejas or Su-30MKI against a US carrier strike group off Marine Drive.">
-<meta name="description" content="A 3D jet combat game in the browser, on computers and phones. Fly the HAL Tejas or Su-30MKI over South Mumbai. A work of fiction.">
-<meta property="og:title" content="Battle of Mumbai"><meta property="og:description" content="Fly the Tejas. Fly the Su-30MKI. Save the city. Play free in your browser.">
+<meta name="claude:search" content="Battle of Mumbai: a 3D jet combat game over real South Mumbai. Fly the HAL Tejas, Su-30MKI or Rafale against a US carrier strike group off Marine Drive.">
+<meta name="description" content="A 3D jet combat game in the browser, on computers and phones. Fly the HAL Tejas, Su-30MKI or Rafale over South Mumbai. A work of fiction.">
+<meta property="og:title" content="Battle of Mumbai"><meta property="og:description" content="Fly the Tejas, the Su-30MKI or the Rafale. Save the city. Play free in your browser.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://battle-of-mumbai.vercel.app/"><meta property="og:image" content="https://battle-of-mumbai.vercel.app/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#07131a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mumbai">
 <link rel="manifest" href="app.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -53,7 +53,7 @@
     <div class="row"><button id="b-ctl">Controls</button><button id="b-set">Settings</button><button id="b-cred">Credits</button></div>
   </nav>
   <section id="hangar" aria-label="Choose your jet">
-    <div class="seg" role="radiogroup"><button data-jet="tejas" role="radio">HAL Tejas</button><button data-jet="su30" role="radio">Su-30MKI</button></div>
+    <div class="seg tri" role="radiogroup"><button data-jet="tejas" role="radio">HAL Tejas</button><button data-jet="su30" role="radio">Su-30MKI</button><button data-jet="rafale" role="radio">Rafale</button></div>
     <p id="jsub"></p><dl id="jst"></dl><p id="jload"></p>
   </section>
 </main>
@@ -66,7 +66,7 @@
 
 <main id="debrief" class="scr dim"><div class="card wide"><h2>Mumbai is safe</h2><p id="dt"></p><dl id="ds"></dl><div class="row"><button id="b-dm" class="pri">Back to menu</button><button id="b-dc">Credits</button></div></div></main>
 
-<main id="controls" class="scr dim"><div class="card wide"><h2>Controls</h2><div class="seg go" role="radiogroup" aria-label="Choose your jet" hidden><button data-jet="tejas" role="radio">HAL Tejas</button><button data-jet="su30" role="radio">Su-30MKI</button></div><div id="keys"></div><div class="row go" hidden><button id="b-go" class="pri">OK, start the game</button><button id="b-modes">Saved game and other modes</button></div><button class="back">Back</button></div></main>
+<main id="controls" class="scr dim"><div class="card wide"><h2>Controls</h2><div class="seg tri go" role="radiogroup" aria-label="Choose your jet" hidden><button data-jet="tejas" role="radio">HAL Tejas</button><button data-jet="su30" role="radio">Su-30MKI</button><button data-jet="rafale" role="radio">Rafale</button></div><div id="keys"></div><div class="row go" hidden><button id="b-go" class="pri">OK, start the game</button><button id="b-modes">Saved game and other modes</button></div><button class="back">Back</button></div></main>
 
 <main id="settings" class="scr dim"><div class="card wide"><h2>Settings</h2><form id="sf" onsubmit="return false">
   <label>Difficulty<select name="diff"><option value="cadet">Cadet</option><option value="pilot">Pilot</option><option value="ace">Ace</option></select></label>

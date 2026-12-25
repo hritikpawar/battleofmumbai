@@ -4,7 +4,7 @@
 
 **Play: https://battle-of-mumbai.vercel.app/**
 
-A free 3D jet combat game that runs in the browser, on phones, tablets and computers. Fly the HAL Tejas or the Su-30MKI from INS Vikrant and defend South Mumbai, built from real map data.
+A free 3D jet combat game that runs in the browser, on phones, tablets and computers. Fly the HAL Tejas, the Su-30MKI or the Rafale from INS Vikrant and defend South Mumbai, built from real map data.
 
 **This is a game and a work of fiction.** It is not based on real events or plans, and has no connection with any armed force, government or manufacturer.
 
