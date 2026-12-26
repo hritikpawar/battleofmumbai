@@ -46,17 +46,17 @@ export class USFleet {
   }
   // ---- being shot at
   reset() { const k = this.g.diff?.hp ?? 1; this.free(); this.said = 0; this.sunk = 0; this.hot = this.open = false; this.map.c.getContext('2d').drawImage(this.wkSrc, 0, 0); this.map.t.needsUpdate = true; for (const S of this.ships) this.raise(S, k); for (const c of this.cats) { c.t = -1; c.s = 0; } }
-  raise(S, k = this.g.diff.hp) { S.dead = 0; S.sk = 0; S.kt = 0; S.g.visible = true; S.g.position.set(S.p.x, 0, S.p.z); S.g.rotation.set(0, S.a, 0); S.mt.u.uChar.value = 0; for (const z of S.zones) { z.hp = z.max = S.unit * k; z.said = 0; } S.g.updateMatrixWorld(); }
+  raise(S, k = this.g.diff.hp) { S.dead = 0; S.sk = 0; S.kt = 0; S.blown = 0; S.g.visible = true; S.g.position.set(S.p.x, 0, S.p.z); S.g.rotation.set(0, S.a, 0); S.mt.u.uChar.value = 0; for (const z of S.zones) { z.hp = z.max = S.unit * k; z.said = 0; } S.g.updateMatrixWorld(); }
   /** put every fire out and hand its smoke column back */
   free() { const F = this.g.fleet; for (const S of this.ships) { for (const i of S.pl) { F.setPlume(i, V(0, -9999, 0), 0); F.free.push(i); } S.pl.length = 0; } }
   fire(S, p, s) { const F = this.g.fleet; if (!F.free.length || S.pl.length > 4) return; const i = F.free.pop(); S.pl.push(i); F.setPlume(i, p, s); }
   /** ships the player can lock: all of them once the attack is on, before that only those close by */
-  targets(L) { if (!this.on) return; const P = this.g.player.pos; for (const S of this.ships) { if (S.dead) continue; const far = S.p.distanceTo(P); if (far > (this.hot ? (S.esc || S.ford && this.open ? 16000 : 4500) : 5200)) continue; for (const z of S.zones) if (z.hp > 0) L.push(z); } }
+  targets(L) { if (!this.on) return; const P = this.g.player.pos; for (const S of this.ships) { if (S.dead) continue; const far = S.p.distanceTo(P); if (far > (this.hot ? (!S.ford || this.open || this.g.nuke ? 16000 : 4500) : 5200)) continue; for (const z of S.zones) if (z.hp > 0) L.push(z); } }
   /** share of the carrier still in fighting order */
   get life() { let a = 0, b = 0; for (const z of this.cv.zones) { a += Math.max(0, z.hp); b += z.max; } return a / b; }
   hit(z, d, m = {}) {
     const g = this.g, S = z.S, me = m.own === 'me'; if (S.dead || z.hp <= 0) return; if (m.k === 'heavy') d = S.ford ? Math.max(d * .6, z.max * .55) : Math.max(d, 850 * Math.max(1, g.diff.hp)); /* the carrier takes two heavy weapons in every part */ if (!me && S.ford) d *= .5; if (!me && !(m.own === 'navy')) d *= .7;
-    const floor = S.ford && !this.open ? z.max * .4 : !me && S.esc ? z.max * (this.hot ? .12 : .45) : 0; if (z.hp - d < floor) { if (S.ford && me && !this.said && d > 40) { this.said = 1; g.toast('The Ford is burning, but her escorts are still guarding her. Sink them first'); } d = Math.max(0, z.hp - floor); if (d <= 0) return; }
+    const floor = S.ford && !this.open ? z.max * .4 : !me && !S.ford && (S.esc || g.mode !== 'survival') ? z.max * (this.hot ? .12 : .45) : 0; if (z.hp - d < floor) { if (S.ford && me && !this.said && d > 40) { this.said = 1; g.toast(g.actN === 4 ? 'The Ford is burning, but only the nuclear missile can finish her' : 'The Ford is burning, but her other ships still guard her. Sink them first'); } d = Math.max(0, z.hp - floor); if (d <= 0) return; }
     const was = z.hp; z.hp -= d; if (d > 40) { const p = m.p || z.p; if (was > z.max * .55 && z.hp <= z.max * .55) { this.fire(S, this.at(S, z.f + rr(8), z.x, z.y, V()), S.ford ? .9 : .7); if (me) this.g.radio('VAJRA 2', pick(['Good hit on the ' + S.sh + '! She is burning!', 'Direct hit! Smoke coming from the ' + S.sh + '.']), 1); } g.fx.light(p, 3); } S.mt.u.uChar.value = S.ford ? .35 * (1 - this.life) : .55 * clamp(1 - z.hp / z.max, 0, 1);
     if (z.hp > 0) return; z.hp = 0; const P = this.at(S, z.f, z.x, z.y, V()), l = P.distanceTo(g.camP); g.fx.boom(P, S.ford ? 8 : 6, { debris: 18 }); g.fx.boom(a1.copy(P).add(V(rr(14), 14, rr(20))), 4.5); g.snd.boom(l, 4.5); if (l < 2500) g.shake(2); this.fire(S, P, S.ford ? 1.5 : 1.2); if (me) { g.player.killT = g.player.hitT = g.t + .5; }
     if (S.ford) { const n = S.zones.filter(q => q.hp <= 0).length; g.score += me ? 1500 : 500; g.banner = { s: ['CATAPULTS DESTROYED', 'ISLAND DESTROYED', 'HANGAR DESTROYED', 'ENGINES DESTROYED'][z.i], b: 'USS Gerald R. Ford   ' + n + ' of 4', t: g.t + 2.4, t0: g.t, c: '#ffd35a' }; if (n === 4) this.sink(S, me); } else this.sink(S, me);
@@ -67,6 +67,13 @@ export class USFleet {
   lost() { return this.ships.map((S, i) => S.dead ? [i, S.mine ? 1 : 0] : 0).filter(Boolean); }
   /** put those back on the sea bed and on the score sheet */
   restore(L = []) { for (const [i, me] of L) { const S = this.ships[i]; if (!S || S.dead) continue; this.sink(S, me, 1); S.mine = !!me; if (me) this.g.shipK++; else this.g.shipM++; } }
+  /** burning wrecks that stay afloat around the carrier until the last battle is over */
+  wreck(S) { return this.g.mode !== 'survival' && (S.k === 'aoe' || S.p.x < -12900 && S.esc || S.p.x > -10150 && S.esc); }
+  hulks() { for (const S of this.ships) if (S.dead && this.wreck(S) && !S.g.visible) { S.sk = .3; S.kt = 42 * .3; S.li = S.p.z > 3000 ? -.5 : .5; S.tr = .13; S.g.visible = true; for (const q of [-.2, .15]) this.fire(S, this.at(S, S.L * q, 0, 8, V()), .9); } }
+  /** the nuclear shock front reaches the wrecks: thrown over, and gone in seconds */
+  blast(near, o) { const g = this.g; for (const S of this.ships) if (!S.ford && S.g.visible && !S.blown && near(S.p)) { S.blown = 1; const s = Math.sign((S.p.x - o.x) * S.rt.x + (S.p.z - o.z) * S.rt.z) || 1; S.li = -s * 1.5; S.r0 = S.g.rotation.z; for (let i = 0; i < 4; i++) { this.at(S, rr(S.L * .4), rr(5), 9, a1); g.fx.boom(a1, 1.3 + R(), { debris: 5, v: V(S.p.x - o.x, 60, S.p.z - o.z).normalize().multiplyScalar(60) }); } g.snd.boom(S.p.distanceTo(g.camP), 5); } }
+  /** the carrier is at the centre of it: nothing is left */
+  vanish() { const S = this.cv, F = this.g.fleet; this.sink(S, true); S.sk = 1; S.g.visible = false; for (const i of S.pl.splice(0)) { F.setPlume(i, V(0, -9999, 0), 0); F.free.push(i); } }
   /** no way on: her wake fades out of the water map and oil spreads instead */
   calm(S) { const { c, k, t } = this.map, x = c.getContext('2d'); x.save(); x.translate((S.p.x - WKO[0]) * k, (S.p.z - WKO[1]) * k); x.rotate(-S.a); x.scale(k, k); x.globalCompositeOperation = 'multiply'; const w = S.L * (S.ford ? .55 : 2.6); x.fillStyle = 'rgb(0,0,255)'; x.fillRect(-w, -S.L * .7, w * 2, S.L * 8); x.globalCompositeOperation = 'lighter'; for (let i = 0; i < 7; i++) { const u = rr(S.L * .4), v = rr(S.L * .5), q = S.L * (.2 + R() * .3), o = x.createRadialGradient(u, v, 0, u, v, q); o.addColorStop(0, 'rgba(0,140,0,.7)'); o.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = o; x.fillRect(u - q, v - q, 2 * q, 2 * q); } x.restore(); t.needsUpdate = true; }
   /** endless mode: another ship takes the place of one that went down */
@@ -90,7 +97,7 @@ export class USFleet {
     }
   }
   going(S, dt, l) {
-    const g = this.g, D = S.ford ? 95 : 42; S.kt += dt; S.sk = Math.min(1, S.kt / D); const k = S.sk, e = smooth(0, .7, k), dn = Math.pow(k, 2.2) * (S.ford ? 62 : 46); S.g.rotation.z = S.li * e; S.g.rotation.x = S.tr * (e * .5 + k * k * 1.2); S.g.position.y = -dn; if (k < .8 && l < 9000 && R() < dt * (S.ford ? 1.1 : .55) * (1 - k)) { this.at(S, rr(S.L * .38), rr(S.B * .3), S.ford ? 18 : 9, a1); if (a1.y > 1) { const s = 1.2 + R() * (S.ford ? 1.6 : 1.8); g.fx.boom(a1, s, { debris: 3 }); g.snd.boom(a1.distanceTo(g.camP), s); } } if (l < 4000 && k > .25 && R() < dt * 14) { this.at(S, rr(S.L * .48), rr(S.B * .6), 0, a1); g.fx.p(a1.x, .6, a1.z, rr(2), 2 + R() * 5, rr(2), 2.4, 2, 9, 5, 1, .5, .8, -4); }
+    const g = this.g, D = S.ford ? 95 : 42; const hk = this.wreck(S) && !S.blown; S.kt = S.blown ? Math.min(D, S.kt + dt * 7) : hk ? Math.min(D * .3, S.kt + dt) : S.kt + dt; S.sk = Math.min(1, S.kt / D); const k = S.sk, e = smooth(0, .7, k), dn = Math.pow(k, 2.2) * (S.ford ? 62 : 46); S.g.rotation.z = S.blown ? S.r0 + (S.li - S.r0) * smooth(.28, .62, k) : S.li * e; S.g.rotation.x = S.tr * (e * .5 + k * k * 1.2); S.g.position.y = -dn; if (k < .8 && l < 9000 && R() < dt * (S.ford ? 1.1 : hk && k > .29 ? .06 : .55) * (1 - k)) { this.at(S, rr(S.L * .38), rr(S.B * .3), S.ford ? 18 : 9, a1); if (a1.y > 1) { const s = 1.2 + R() * (S.ford ? 1.6 : 1.8); g.fx.boom(a1, s, { debris: 3 }); g.snd.boom(a1.distanceTo(g.camP), s); } } if (l < 4000 && k > .25 && R() < dt * 14) { this.at(S, rr(S.L * .48), rr(S.B * .6), 0, a1); g.fx.p(a1.x, .6, a1.z, rr(2), 2 + R() * 5, rr(2), 2.4, 2, 9, 5, 1, .5, .8, -4); }
     if (k >= 1) { S.g.visible = false; const F = g.fleet; for (const i of S.pl.splice(0)) { F.setPlume(i, V(0, -9999, 0), 0); F.free.push(i); } }
   }
 }

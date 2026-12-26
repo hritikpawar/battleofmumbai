@@ -19,6 +19,8 @@ export class UI {
   place(a, b) { $('#place b').textContent = a; $('#place span').textContent = b; this.flash('#place', 5200); }
   title(a, b, c) { $('#title span').textContent = a; $('#title b').textContent = b; $('#title i').textContent = this.tx(c); this.flash('#title', 4600); }
   tx(t) { return this.g.isTouch ? words(t) : t; }
+  /** the commander's flash message, one line after another; no text takes it away */
+  order(L) { const e = $('#order'); clearTimeout(e._t); if (!L) { e.classList.add('off'); return; } const [h, b, ...r] = L.map(t => this.tx(t)); e.innerHTML = `<span>${h}</span><b>${b}</b>` + r.map((t, i) => `<p style="animation-delay:${1.1 + i * .8}s">${t}</p>`).join(''); e.classList.remove('off'); }
   toast(t) { $('#toast').textContent = this.tx(t); this.flash('#toast', 2300); }
   sub(w, t) { const e = $('#sub'); if (!w) { e.classList.add('off'); return; } e.querySelector('b').textContent = w; e.querySelector('span').textContent = this.tx(t); e.classList.remove('off'); }
   wait(m) { $('#wait').textContent = m; $('#wait').classList.toggle('off', !m); }
